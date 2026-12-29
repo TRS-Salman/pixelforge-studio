@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PixelForge Studio - Browser Image Editor</title>
+  <meta name="description" content="PixelForge Studio is a Photoshop-like image editor that runs entirely in your browser. Adjust, filter, draw, add text, crop and export PNG - fully offline, no uploads.">
+  <link rel="stylesheet" href="src/styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2 3 7v10l9 5 9-5V7l-9-5z"/><path d="M3 7l9 5 9-5"/><path d="M12 12v10"/></svg>
+      </span>
+      <span class="brand-name">PixelForge <span>Studio</span></span>
+    </div>
+
+    <div class="topbar-actions">
+      <button type="button" id="openBtn" class="btn btn-primary">Open image</button>
+      <button type="button" id="sampleBtn" class="btn">Sample artwork</button>
+      <span class="divider" aria-hidden="true"></span>
+      <button type="button" id="undoBtn" class="btn btn-icon" title="Undo (Ctrl+Z)" aria-label="Undo">&#8630;</button>
+      <button type="button" id="redoBtn" class="btn btn-icon" title="Redo (Ctrl+Y)" aria-label="Redo">&#8631;</button>
+      <button type="button" id="resetBtn" class="btn" title="Restore the originally opened image">Reset</button>
+      <span class="divider" aria-hidden="true"></span>
+      <button type="button" id="exportBtn" class="btn btn-accent">Export PNG</button>
+      <input type="file" id="fileInput" accept="image/*" hidden>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <nav class="toolbar" aria-label="Tools">
+      <button type="button" class="tool-btn is-active" data-tool="select" title="Move / pan (V)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 9l-3 3 3 3M9 5l3-3 3 3M15 19l-3 3-3-3M19 9l3 3-3 3M2 12h20M12 2v20"/></svg>
+        <span>Move</span>
+      </button>
+      <button type="button" class="tool-btn" data-tool="brush" title="Brush (B)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.8 2.8 0 1 1 4 4L8 20l-5 1 1-5L17 3z"/></svg>
+        <span>Brush</span>
+      </button>
+      <button type="button" class="tool-btn" data-tool="eraser" title="Eraser (E)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 20H8L3 15a2 2 0 0 1 0-3l9-9a2 2 0 0 1 3 0l5 5a2 2 0 0 1 0 3l-7 7"/><path d="M6 11l7 7"/></svg>
+        <span>Eraser</span>
+      </button>
+      <button type="button" class="tool-btn" data-tool="text" title="Text (T)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 5V3h14v2M12 3v18M9 21h6"/></svg>
+        <span>Text</span>
+      </button>
+    </nav>
+
+    <section class="stage">
+      <div class="stage-bar">
+        <span id="currentToolLabel" class="stage-tool">Move tool</span>
+        <span class="stage-hint">Drop an image anywhere on the canvas to open it</span>
+        <div class="zoom-controls">
+          <button type="button" id="zoomOutBtn" class="btn btn-icon" title="Zoom out" aria-label="Zoom out">&minus;</button>
+          <span id="zoomLabel" class="zoom-label">Fit</span>
+          <button type="button" id="zoomInBtn" class="btn btn-icon" title="Zoom in" aria-label="Zoom in">+</button>
+          <button type="button" id="zoomFitBtn" class="btn">Fit</button>
+        </div>
+      </div>
+      <div id="canvasScroll" class="canvas-scroll">
+        <canvas id="editorCanvas" width="1200" height="800" aria-label="Image editing canvas"></canvas>
+      </div>
+    </section>
+
+    <aside class="panel" aria-label="Editing panels">
+      <section class="panel-section">
+        <h2>Adjustments</h2>
+        <div id="adjustmentControls"></div>
+        <button type="button" id="resetAdjustmentsBtn" class="btn btn-block">Reset adjustments</button>
+      </section>
+
+      <section class="panel-section">
+        <h2>Preset filters</h2>
+        <div id="presetGrid" class="preset-grid"></div>
+      </section>
+
+      <section class="panel-section">
+        <h2>Transform</h2>
+        <div class="button-row">
+          <button type="button" id="rotateLeftBtn" class="btn" title="Rotate 90 degrees counter-clockwise">&#8634; 90&deg;</button>
+          <button type="button" id="rotateRightBtn" class="btn" title="Rotate 90 degrees clockwise">&#8635; 90&deg;</button>
+          <button type="button" id="flipHBtn" class="btn" title="Flip horizontally">Flip H</button>
+          <button type="button" id="flipVBtn" class="btn" title="Flip vertically">Flip V</button>
+        </div>
+        <h3>Centre crop</h3>
+        <div class="button-row">
+          <button type="button" class="btn crop-btn" data-crop="free">Free</button>
+          <button type="button" class="btn crop-btn" data-crop="square">Square</button>
+          <button type="button" class="btn crop-btn" data-crop="16:9">16:9</button>
+          <button type="button" class="btn crop-btn" data-crop="4:3">4:3</button>
+        </div>
+      </section>
+
+      <section class="panel-section">
+        <h2>Brush &amp; eraser</h2>
+        <div class="control-row">
+          <label for="brushSize">Size</label>
+          <input type="range" id="brushSize" min="1" max="120" value="14">
+          <output id="brushSizeValue" for="brushSize">14px</output>
+        </div>
+        <div class="control-row">
+          <label for="brushColor">Colour</label>
+          <input type="color" id="brushColor" value="#ff4757">
+        </div>
+      </section>
+
+      <section class="panel-section">
+        <h2>Text overlay</h2>
+        <label class="field-label" for="textInput">Text (then click the canvas to place it)</label>
+        <input type="text" id="textInput" class="text-input" placeholder="Type something..." maxlength="120">
+        <div class="control-row">
+          <label for="textSize">Size</label>
+          <input type="range" id="textSize" min="10" max="220" value="64">
+          <output id="textSizeValue" for="textSize">64px</output>
+        </div>
+        <div class="control-row">
+          <label for="textColor">Colour</label>
+          <input type="color" id="textColor" value="#ffffff">
+          <label for="fontFamily" class="font-label">Font</label>
+          <select id="fontFamily" class="font-select">
+            <option value="Arial, sans-serif">Arial</option>
+            <option value="Georgia, serif">Georgia</option>
+            <option value="'Courier New', monospace">Courier</option>
+            <option value="Verdana, sans-serif">Verdana</option>
+            <option value="'Times New Roman', serif">Times</option>
+          </select>
+        </div>
+        <button type="button" id="addTextBtn" class="btn btn-block">Add text at centre</button>
+      </section>
+
+      <section class="panel-section">
+        <h2>History</h2>
+        <ol id="historyList" class="history-list"></ol>
+        <p class="panel-note">Click a step to jump back or forward to it. Ctrl+Z undoes, Ctrl+Y redoes.</p>
+      </section>
+
+      <section class="panel-section">
+        <h2>Shortcuts</h2>
+        <ul class="shortcut-list">
+          <li><kbd>Ctrl</kbd>+<kbd>Z</kbd> Undo</li>
+          <li><kbd>Ctrl</kbd>+<kbd>Y</kbd> Redo</li>
+          <li><kbd>V</kbd> Move &middot; <kbd>B</kbd> Brush &middot; <kbd>E</kbd> Eraser &middot; <kbd>T</kbd> Text</li>
+        </ul>
+      </section>
+    </aside>
+  </main>
+
+  <footer class="statusbar">
+    <span id="imageInfo">No image</span>
+    <span id="statusMessage" role="status" aria-live="polite">Sample artwork loaded - start editing, or open your own image.</span>
+  </footer>
+
+  <script src="src/filters.js"></script>
+  <script src="src/app.js"></script>
+</body>
+</html>

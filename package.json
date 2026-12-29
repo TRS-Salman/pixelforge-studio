@@ -1,0 +1,15 @@
+{
+  "name": "pixelforge-studio",
+  "version": "1.0.0",
+  "description": "PixelForge Studio - a Photoshop-like browser image editor in plain HTML, CSS and JavaScript. Works fully offline, no build step.",
+  "license": "MIT",
+  "author": "Md Tayeafur Rahman Salman",
+  "private": true,
+  "scripts": {
+    "start": "python3 -m http.server 8000",
+    "test": "node --test tests/*.test.js"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}
